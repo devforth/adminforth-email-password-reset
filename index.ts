@@ -81,6 +81,7 @@ export default class EmailPasswordReset extends AdminForthPlugin {
         file: this.componentPath('ResetPassword.vue'), 
         meta: { 
           sidebarAndHeader: "none", 
+          hideFromSearchEngines: true,
           pluginInstanceId: this.pluginInstanceId,
           passwordField: {
             minLength: passwordField.minLength,
