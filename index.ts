@@ -199,10 +199,12 @@ export default class EmailPasswordReset extends AdminForthPlugin {
         const af = await this.adminforth.resource(this.authResourceId).get(Filters.EQ(this.emailField.name, normalizedEmail));
         if (af) {
           const brandName = this.adminforth.config.customization.brandName;
+          // the lookup may match by collation (e.g. accent-insensitive MySQL), so mail only the address stored in the account
+          const storedEmail = af[this.emailField.name];
 
           const resetToken = this.adminforth.auth.issueJWT(
             {
-              email: normalizedEmail,
+              email: storedEmail,
               issuer: brandName,
               ph: this.passwordHashDigest(af[this.passwordHashField]),
             },
@@ -248,7 +250,7 @@ export default class EmailPasswordReset extends AdminForthPlugin {
                   `;
           const emailSubject = `Password reset request at ${brandName}`;
           // send email with AWS SES this.options.providerOptions.AWS_SES
-          this.options.adapter.sendEmail(this.options.sendFrom, normalizedEmail, emailText, emailHtml, emailSubject);
+          this.options.adapter.sendEmail(this.options.sendFrom, storedEmail, emailText, emailHtml, emailSubject);
         }
 
         return { ok: true };
