@@ -251,7 +251,9 @@ export default class EmailPasswordReset extends AdminForthPlugin {
                   `;
           const emailSubject = `Password reset request at ${brandName}`;
           // send email with AWS SES this.options.providerOptions.AWS_SES
-          this.options.adapter.sendEmail(this.options.sendFrom, storedEmail, emailText, emailHtml, emailSubject);
+          Promise.resolve()
+            .then(() => this.options.adapter.sendEmail(this.options.sendFrom, storedEmail, emailText, emailHtml, emailSubject))
+            .catch((error) => console.error('Failed to send password reset email:', error));
         }
 
         return { ok: true };
