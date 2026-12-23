@@ -75,6 +75,11 @@ export default class EmailPasswordReset extends AdminForthPlugin {
     (adminforth.config.customization.loginPageInjections.underLoginButton as Array<any>).push({ 
       file: this.componentPath('ResetPasswordUnderLogin.vue'), meta: { afOrder: this.options.loginPageComponentOrder || 0} }
     );
+    const underInputs = this.options.pageInjection?.underInputs;
+    if (underInputs && !/\.\w+$/.test(underInputs)) {
+      // the docs showed this path without .vue, and such an import fails the SPA build
+      this.options.pageInjection!.underInputs = `${underInputs}.vue`;
+    }
     adminforth.config.customization.customPages.push({
       path:'/reset-password',
       component: { 
@@ -95,8 +100,8 @@ export default class EmailPasswordReset extends AdminForthPlugin {
     if (this.options.pageInjection?.panelHeader) {
       adminforth.codeInjector.registerCustomComponent(this.options.pageInjection.panelHeader);
     }
-    if ((this.options.pageInjection as any)?.underLoginButton) {
-      adminforth.codeInjector.registerCustomComponent((this.options.pageInjection as any).underLoginButton);
+    if (this.options.pageInjection?.underInputs) {
+      adminforth.codeInjector.registerCustomComponent(this.options.pageInjection.underInputs);
     }
 
     // simply modify resourceConfig or adminforth.config. You can get access to plugin options via this.options;
