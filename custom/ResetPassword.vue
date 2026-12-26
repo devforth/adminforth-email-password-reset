@@ -229,6 +229,7 @@ onMounted(async () => {
 });
 
 async function reset() {
+  if (inProgress.value) return;
   error.value = null;
   const email = emailInput.value;
   if (!email) {
@@ -256,6 +257,7 @@ async function reset() {
 }
 
 async function setNewPassword() {
+  if (inProgress.value) return;
   error.value = null;
 
   if (checkPassowrd()) {

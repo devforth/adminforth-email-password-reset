@@ -258,6 +258,7 @@ export default class EmailPasswordReset extends AdminForthPlugin {
           // send email with AWS SES this.options.providerOptions.AWS_SES
           Promise.resolve()
             .then(() => this.options.adapter.sendEmail(this.options.sendFrom, storedEmail, emailText, emailHtml, emailSubject))
+            .then((result) => { if (result?.error) throw result.error; })
             .catch((error) => console.error('Failed to send password reset email:', error));
         }
 
