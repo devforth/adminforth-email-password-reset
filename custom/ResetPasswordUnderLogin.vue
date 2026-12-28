@@ -1,5 +1,5 @@
 <template>
-  <p class="af-reset-password-link text-sm text-left mt-3 text-lightLoginViewSubTextColor dark:text-darkLoginViewSubTextColor">
+  <p class="af-reset-password-link text-sm text-left mt-3 text-text-muted">
     {{$t('Forgot password?')}} 
     <Link to="/reset-password">
       {{$t('reset it')}}

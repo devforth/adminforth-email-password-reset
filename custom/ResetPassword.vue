@@ -1,29 +1,8 @@
 <template>
-  <div class="relative flex items-center justify-center min-h-screen bg-lightHtml dark:bg-darkHtml w-screen h-screen"
-    :style="coreStore.config?.loginBackgroundImage && backgroundPosition === 'over' ? {
-      'background-image': 'url(' + loadFile(coreStore.config?.loginBackgroundImage) + ')',
-      'background-size': 'cover',
-      'background-position': 'center',
-      'background-blend-mode': coreStore.config?.removeBackgroundBlendMode ? 'normal' : 'darken'
-    }: {}"
-  >
-
-    <img v-if="coreStore.config?.loginBackgroundImage && backgroundPosition !== 'over'"
-      :src="loadFile(coreStore.config?.loginBackgroundImage)"
-      class="position-absolute top-0 left-0 h-screen object-cover w-0"
-      :class="{
-        '1/2': 'md:w-1/2',
-        '1/3': 'md:w-1/3',
-        '2/3': 'md:w-2/3',
-        '3/4': 'md:w-3/4',
-        '2/5': 'md:w-2/5',
-        '3/5': 'md:w-3/5',
-      }[backgroundPosition]"
-    />
-
+  <div class="af-login-page relative flex items-center justify-center min-h-screen bg-page w-screen h-screen">
     <!-- Main modal -->
     <div id="authentication-modal" tabindex="-1"
-      class="af-reset-password-modal overflow-y-auto flex flex-grow
+      class="af-reset-password-modal overflow-y-auto flex grow
       overflow-x-hidden z-50 min-w-[350px]  justify-center items-center md:inset-0 h-[calc(100%-1rem)] max-h-full">
       <div class="relative flex w-full max-h-full justify-center p-4">
         <DialogPanel
@@ -44,7 +23,7 @@
           <template v-if="enteringNew">
             <!-- enter is handled on the wrapper: Input spreads attrs on both its root and the input -->
             <div class="af-password-field" @keydown.enter="passwordConfirmationInput!.focus()">
-              <label for="password" class="block mb-2 text-sm font-medium text-lightLoginViewTextColor dark:text-darkLoginViewTextColor">{{ $t('New password') }}</label>
+              <label for="password" class="block mb-2 text-sm font-medium text-text">{{ $t('New password') }}</label>
               <Input
                 v-model="password"
                 id="password"
@@ -59,7 +38,7 @@
               />
             </div>
             <div class="af-password-field" @keydown.enter="setNewPassword">
-              <label for="password_confirmation" class="block mb-2 text-sm font-medium text-lightLoginViewTextColor dark:text-darkLoginViewTextColor">{{ $t('Confirm new password') }}</label>
+              <label for="password_confirmation" class="block mb-2 text-sm font-medium text-text">{{ $t('Confirm new password') }}</label>
               <Input
                 ref="passwordConfirmationInput"
                 v-model="passwordConfirmation"
@@ -76,13 +55,13 @@
             </div>
           </template>
 
-          <p v-else-if="requestSent" role="status" class="af-alert-success flex items-start gap-2.5 rounded-lg border border-lightSuccessBorder bg-lightSuccessSoft px-3.5 py-3 text-sm leading-5 text-lightSuccess dark:border-darkSuccessBorder dark:bg-darkSuccessSoft dark:text-darkSuccess">
+          <p v-else-if="requestSent" role="status" class="af-alert-success flex items-start gap-2.5 rounded-lg border border-success-border bg-success-soft px-3.5 py-3 text-sm leading-5 text-success">
             <IconCircleCheck class="w-5 h-5 shrink-0" />
             {{ $t('If an account with {email} exists, we sent it a link to reset the password.', { email: sentToEmail }) }}
           </p>
 
           <div v-else @keydown.enter="reset()">
-            <label for="email" class="block mb-2 text-sm font-medium text-lightLoginViewTextColor dark:text-darkLoginViewTextColor">{{ $t('Your email') }}</label>
+            <label for="email" class="block mb-2 text-sm font-medium text-text">{{ $t('Your email') }}</label>
             <Input
               v-model="emailInput"
               id="email"
@@ -129,7 +108,7 @@
 import { onMounted, ref, computed, Ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useCoreStore } from '@/stores/core';
-import { callAdminForthApi, loadFile, applyRegexValidation } from '@/utils';
+import { callAdminForthApi, applyRegexValidation } from '@/utils';
 import { useRoute, useRouter } from 'vue-router';
 import { IconCircleCheck, IconLock, IconMail } from '@iconify-prerendered/vue-lucide';
 import { Button, DialogPanel, Input, LinkButton } from '@/afcl';
@@ -214,10 +193,6 @@ const header = computed(() => {
     return { title: t('Check your email'), subtitle: t('The reset link is on its way') };
   }
   return { title: t('Reset your password'), subtitle: t('Enter the email of your {brand} account', { brand }) };
-});
-
-const backgroundPosition = computed(() => {
-  return coreStore.config?.loginBackgroundPosition || '1/2';
 });
 
 const passwordField = computed(
