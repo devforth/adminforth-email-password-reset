@@ -16,7 +16,7 @@ Plugin allows to reset password for admin users who forgot their password by sen
 
 ## Email normalization
 
-The plugin applies the column's [`normalize`](/docs/tutorial/Customization/standardPagesTuning/#normalize-values-before-saving) callback before validating and looking up the submitted email. It uses the normalized value in the reset token, for token confirmation, and as the email delivery address.
+The plugin applies the column's [`normalize`](/docs/tutorial/Customization/standardPagesTuning/#normalize-values-before-saving) callback before validating and looking up the submitted email. The email goes to the address which is stored in the account, and the reset token holds the same address.
 
 For example, configure the email column to make password reset and login insensitive to surrounding whitespace and letter case:
 

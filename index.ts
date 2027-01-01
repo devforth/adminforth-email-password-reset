@@ -122,7 +122,9 @@ export default class EmailPasswordReset extends AdminForthPlugin {
     }
     for (const origin of originList) {
       try {
-        new URL(origin);
+        if (new URL(origin).origin === 'null') {
+          console.error(`EmailPasswordReset: expectedOrigin "${origin}" is ignored, it has to start with http:// or https://`);
+        }
       } catch {
         throw new Error(`EmailPasswordReset: expectedOrigin "${origin}" is not a valid absolute URL/origin.`);
       }
@@ -132,7 +134,7 @@ export default class EmailPasswordReset extends AdminForthPlugin {
   getAllowedOrigins(): string[] {
     const rawOrigins = this.options.expectedOrigin;
     const originList = Array.isArray(rawOrigins) ? rawOrigins : [rawOrigins];
-    return originList.map(o => new URL(o).origin);
+    return originList.map(o => new URL(o).origin).filter(o => o !== 'null');
   }
 
   /**
@@ -205,6 +207,7 @@ export default class EmailPasswordReset extends AdminForthPlugin {
         const af = await this.adminforth.resource(this.authResourceId).get(Filters.EQ(this.emailField.name, normalizedEmail));
         if (af) {
           const brandName = this.adminforth.config.customization.brandName;
+          const brandNameHtml = String(brandName).replace(/&/g, '&amp;').replace(/</g, '&lt;');
           // the lookup may match by collation (e.g. accent-insensitive MySQL), so mail only the address stored in the account
           const storedEmail = af[this.emailField.name];
 
@@ -243,12 +246,12 @@ export default class EmailPasswordReset extends AdminForthPlugin {
                     <head></head>
                     <body>
                       <p>Dear user,</p>
-                      <p>To reset your ${brandName} password, click the link below:</p>
+                      <p>To reset your ${brandNameHtml} password, click the link below:</p>
                       <p><a href="${resetUrlWithToken}">Reset password</a></p>
                       <p>If you didn't request this, please ignore this email.</p>
                       <p>Link is valid for 2 hours.</p>
                       <p>Thanks,</p>
-                      <p>The ${brandName} Team</p>
+                      <p>The ${brandNameHtml} Team</p>
                     </body>
                   </html>
 
